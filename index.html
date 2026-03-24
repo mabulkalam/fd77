@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FD77 Official | Win & Play</title>
+    <style>
+        :root { --main: #fbbf24; --bg: #020617; --card: #1e293b; }
+        body { font-family: 'Arial', sans-serif; background: var(--bg); color: white; margin: 0; padding: 0; }
+        .nav { background: #0f172a; padding: 15px; display: flex; justify-content: space-between; border-bottom: 2px solid var(--main); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 24px; font-weight: bold; color: var(--main); }
+        .balance-card { background: linear-gradient(45deg, #1e1b4b, #334155); margin: 15px; padding: 25px; border-radius: 20px; text-align: center; border: 1px solid var(--main); }
+        .amount { font-size: 40px; font-weight: bold; color: var(--main); }
+        .btn-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn { padding: 15px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; }
+        .dep { background: #22c55e; color: white; }
+        .wd { background: #e11d48; color: white; }
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; }
+        .game-item { background: var(--card); border-radius: 15px; overflow: hidden; border: 1px solid #334155; text-align: center; }
+        .game-item img { width: 100%; height: 110px; object-fit: cover; }
+        #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-box { background: white; color: black; padding: 20px; border-radius: 20px; width: 320px; text-align: center; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <div class="logo">FD77</div>
+        <div id="u-id">ID: 55821</div>
+    </div>
+
+    <div class="balance-card">
+        <div style="font-size: 14px; color: #94a3b8;">টোটাল ব্যালেন্স</div>
+        <div class="amount">৳ <span id="balance">0.00</span></div>
+        <div class="btn-box">
+            <button class="btn dep" onclick="openDep()">ডিপোজিট</button>
+            <button class="btn wd" onclick="openWd()">উইথড্র</button>
+        </div>
+    </div>
+
+    <div style="background:#1e1b4b; margin:15px; padding:15px; border-radius:12px; border:1px dashed var(--main); display:flex; justify-content:space-between;">
+        <span>🎁 ডেইলি বোনাস পান!</span>
+        <button onclick="dailyBonus()" style="background:var(--main); border:none; padding:5px 10px; border-radius:5px;">Claim</button>
+    </div>
+
+    <div class="game-grid">
+        <div class="game-item" onclick="playGame()">
+            <img src="https://via.placeholder.com/150/ffcc00/000?text=Aviator" alt="Aviator">
+            <p>Aviator</p>
+        </div>
+        <div class="game-item" onclick="playGame()">
+            <img src="https://via.placeholder.com/150/ff1111/fff?text=Mines" alt="Mines">
+            <p>Mines</p>
+        </div>
+    </div>
+
+    <div id="modal">
+        <div class="modal-box" id="modalContent">
+            </div>
+    </div>
+
+    <script>
+        // Database simulation using LocalStorage
+        let user = JSON.parse(localStorage.getItem('fd77_db')) || {
+            balance: 77.00,
+            depCount: 0,
+            lastBonus: ""
+        };
+
+        function save() {
+            localStorage.setItem('fd77_db', JSON.stringify(user));
+            document.getElementById('balance').innerText = user.balance.toFixed(2);
+        }
+
+        function openDep() {
+            let bonusText = user.depCount === 0 ? "১ম ডিপোজিটে ২০০% বোনাস!" : (user.depCount === 1 ? "২য় ডিপোজিটে ১০০% বোনাস!" : "ক্যাশ আউট করুন");
+            document.getElementById('modal').style.display = 'flex';
+            document.getElementById('modalContent').innerHTML = `
+                <img src="https://logovtor.com/wp-content/uploads/2021/11/bkash-logo-vector.png" width="80">
+                <h3>বিকাশ ক্যাশ আউট</h3>
+                <p style="color:red; font-weight:bold;">নাম্বার: ০১৭XXXXXXXX (এজেন্ট)</p>
+                <p style="font-size:12px;">${bonusText}</p>
+                <input type="number" id="amt" placeholder="টাকার পরিমাণ">
+                <input type="text" id="txid" placeholder="ট্রানজ্যাকশন আইডি (TrxID)">
+                <button class="btn dep" style="width:100%" onclick="confirmDep()">ডিপোজিট সম্পন্ন করুন</button>
+                <p onclick="closeM()" style="cursor:pointer; color:gray; margin-top:10px;">বন্ধ করুন</p>
+            `;
+        }
+
+        function confirmDep() {
+            let a = parseFloat(document.getElementById('amt').value);
+            let t = document.getElementById('txid').value;
+            if(a >= 100 && t.length > 5) {
+                let bonus = 0;
+                if(user.depCount === 0) bonus = a * 2;
+                else if(user.depCount === 1) bonus = a * 1;
+                
+                user.balance += (a + bonus);
+                user.depCount++;
+                save();
+                alert("ডিপোজিট সফল! ব্যালেন্স যুক্ত হয়েছে।");
+                closeM();
+            } else { alert("সঠিক তথ্য দিন। সর্বনিম্ন ১০০ টাকা।"); }
+        }
+
+        function openWd() {
+            document.getElementById('modal').style.display = 'flex';
+            document.getElementById('modalContent').innerHTML = `
+                <h3>টাকা উত্তোলন</h3>
+                <p>আপনার ব্যালেন্স: ৳${user.balance}</p>
+                <input type="number" id="wdAmt" placeholder="পরিমাণ (সর্বনিম্ন ৩০০)">
+                <input type="text" placeholder="বিকাশ নাম্বার">
+                <button class="btn wd" style="width:100%" onclick="confirmWd()">উইথড্র রিকোয়েস্ট পাঠান</button>
+                <p onclick="closeM()" style="cursor:pointer; color:gray; margin-top:10px;">বন্ধ করুন</p>
+            `;
+        }
+
+        function confirmWd() {
+            let wa = parseFloat(document.getElementById('wdAmt').value);
+            if(wa >= 300 && user.balance >= wa) {
+                user.balance -= wa;
+                save();
+                alert("উত্তোলন সফল হয়েছে! ১-২ ঘণ্টার মধ্যে পেমেন্ট পাবেন।");
+                closeM();
+            } else { alert("ব্যালেন্স নেই বা ৩০০ টাকার কম!"); }
+        }
+
+        function dailyBonus() {
+            let today = new Date().toDateString();
+            if(user.lastBonus === today) {
+                alert("আপনি আজকের বোনাস নিয়ে নিয়েছেন!");
+            } else {
+                let b = Math.floor(Math.random() * 10) + 1;
+                user.balance += b;
+                user.lastBonus = today;
+                save();
+                alert("অভিনন্দন! আপনি " + b + " টাকা বোনাস পেয়েছেন।");
+            }
+        }
+
+        function playGame() {
+            if(user.balance < 20) { alert("ব্যালেন্স নেই!"); return; }
+            user.balance -= 20;
+            save();
+            alert("গেম শুরু হচ্ছে... ব্যালেন্স ২০ টাকা কাটা হয়েছে।");
+            // Simple Win/Loss Logic
+            setTimeout(() => {
+                if(Math.random() > 0.5) { user.balance += 50; alert("আপনি ৫০ টাকা জিতেছেন!"); }
+                else { alert("দুঃখিত, হেরেছেন!"); }
+                save();
+            }, 1000);
+        }
+
+        function closeM() { document.getElementById('modal').style.display = 'none'; }
+        function addRefer() { user.balance += 400; save(); alert("রেফার বোনাস ৪০০ টাকা যুক্ত!"); }
+
+        save(); // Initialize
+    </script>
+</body>
+</html>
